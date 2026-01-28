@@ -62,6 +62,6 @@ const videoSchema = new Schema<VideoInterface>(
   { timestamps: true },
 );
 
-const video = models?.Video || model<VideoInterface>("Video", videoSchema);
+const Video = models?.Video || model<VideoInterface>("Video", videoSchema);
 
-export default video;
+export default Video;
