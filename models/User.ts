@@ -31,6 +31,6 @@ userSchema.pre("save", async function (next) {
   next();
 });
 
-const user = models?.User || model<UserInterface>("User", userSchema);
+const User = models?.User || model<UserInterface>("User", userSchema);
 
-export default user;
+export default User;

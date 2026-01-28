@@ -16,6 +16,7 @@ if (!cached) {
 }
 
 export async function connectToDB() {
+  // already connected
   if (cached.conn) {
     return cached.conn;
   }
@@ -25,7 +26,9 @@ export async function connectToDB() {
       bufferCommands: true,
       maxPoolSize: 10,
     };
-    mongoose.connect(MONGODB_URI, options).then(() => mongoose.connection);
+    cached.promise = mongoose
+      .connect(MONGODB_URI, options)
+      .then(() => mongoose.connection);
   }
 
   try {
