@@ -1,0 +1,42 @@
+import { VideoInterface } from "@/models/Video";
+
+export type VideoFormData = Omit<VideoInterface, "_id">;
+
+type FetchOptions = {
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  headers?: Record<string, string>;
+  body?: unknown;
+};
+
+class ApiClient {
+  private async fetch<T>(
+    endpoint: string,
+    options: FetchOptions = {},
+  ): Promise<T> {
+    const { method = "GET", headers = {}, body } = options;
+    const defaultHeaders = {
+      "Content-Type": "application/json",
+      ...headers,
+    };
+    const response = await fetch(`/api${endpoint}`, {
+      method,
+      headers: defaultHeaders,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!response.ok) {
+      throw new Error(`API request failed with status ${response.text()}`);
+    }
+    return response.json();
+  }
+  async getVideos() {
+    return this.fetch("/videos");
+  }
+  async createVideo(data: VideoFormData) {
+    return this.fetch("/videos", {
+      method: "POST",
+      body: data,
+    });
+  }
+}
+
+export const apiClient = new ApiClient();
