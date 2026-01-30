@@ -1,70 +1,67 @@
-import { authOptions } from "@/lib/auth";
 import { connectToDB } from "@/lib/db";
 import Video, { VideoInterface } from "@/models/Video";
-import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 
+export const runtime = "nodejs";
+
+// ✅ SAFE GET — NO AUTH IMPORTS
 export async function GET() {
   try {
     await connectToDB();
-    const videos = await Video.find({}).sort({ createdAt: -1 }).lean();
 
-    if (videos.length === 0) {
-      return NextResponse.json([], { status: 200 });
-    }
+    const videos = await Video.find({})
+      .sort({ createdAt: -1 })
+      .lean<VideoInterface[]>();
+
     return NextResponse.json(videos);
-  } catch (error: unknown) {
-    return Response.json(
-      {
-        error: "Failed Fetch Videos",
-      },
-      { status: 500 },
-    );
+  } catch (error) {
+    console.error("GET /api/video failed:", error);
+    return NextResponse.json({ error: "Failed Fetch Videos" }, { status: 500 });
   }
 }
 
+// 🔒 AUTH-ONLY IMPORTS INSIDE POST
 export async function POST(request: NextRequest) {
   try {
+    const { getServerSession } = await import("next-auth");
+    const { authOptions } = await import("@/lib/auth");
+
     const session = await getServerSession(authOptions);
     if (!session) {
-      return Response.json(
-        {
-          error: "UnAuthorized",
-        },
-        { status: 401 },
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
     await connectToDB();
+
     const body: VideoInterface = await request.json();
+
     if (
       !body.title ||
       !body.description ||
       !body.videoUrl ||
-      body.thumbnailUrl
+      !body.thumbnailUrl
     ) {
-      return Response.json(
-        {
-          error: "Missing required fields",
-        },
+      return NextResponse.json(
+        { error: "Missing required fields" },
         { status: 400 },
       );
     }
-    const videoData = {
+
+    const newVideo = await Video.create({
       ...body,
-      controls: body?.controls ?? true,
+      controls: body.controls ?? true,
       transformation: {
         height: 1920,
         width: 1080,
-        quality: body?.transformation?.quality ?? 100,
+        quality: body.transformation?.quality ?? 100,
       },
-    };
-    const newVideo = await Video.create(videoData);
+    });
+
     return NextResponse.json(newVideo);
   } catch (error) {
-    return Response.json(
-      {
-        error: "Failed to Create Video",
-      },
+    console.error("POST /api/video failed:", error);
+    return NextResponse.json(
+      { error: "Failed to Create Video" },
       { status: 500 },
     );
   }

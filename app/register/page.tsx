@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const Page = () => {
   const [email, setEmail] = useState<string>("");
@@ -30,6 +30,7 @@ const Page = () => {
       if (!res.ok) {
         throw new Error(data.error || "Registration Failed");
       }
+      router.push("/login");
     } catch (error) {
       console.log(error);
     }

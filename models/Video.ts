@@ -8,8 +8,8 @@ export const VIDEO_DIMENSIONS = {
 export interface VideoInterface {
   _id?: mongoose.Types.ObjectId;
   title: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
   description: string;
   videoUrl: string;
   controls?: boolean;
