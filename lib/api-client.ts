@@ -28,14 +28,23 @@ class ApiClient {
     }
     return response.json();
   }
+
+  // get all videos
   async getVideos() {
     return this.Fetch("/video");
   }
+
+  // create a video
   async createVideo(data: VideoFormData) {
     return this.Fetch("/video", {
       method: "POST",
       body: data,
     });
+  }
+
+  // get one video
+  async getOneVideo(id: string) {
+    return this.Fetch(`/video/${id}`);
   }
 }
 export const apiClient = new ApiClient();

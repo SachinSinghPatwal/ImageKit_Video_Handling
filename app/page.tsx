@@ -1,10 +1,11 @@
 "use client";
 import { apiClient } from "@/lib/api-client";
 import FileUpload from "./components/FileUpload";
-import { Image, Video } from "@imagekit/next";
+import { Image } from "@imagekit/next";
 import { useEffect, useState } from "react";
 import { VideoInterface } from "@/models/Video";
 import WrapperForUploading from "./components/WrapperForUploading";
+import { useRouter } from "next/navigation";
 type ImageKitUploadResponse = {
   fileId: string;
   name: string;
@@ -29,14 +30,13 @@ export default function Home() {
   const [uploadedVideo, setUploadedVideo] = useState<VideoInterface | null>(
     null,
   );
+  const router = useRouter();
   const [title, setTitle] = useState<string>("");
   const [description, setDescription] = useState<string>("");
   const [toggle, setToggle] = useState<boolean>(false);
 
   useEffect(() => {
-    console.log("once");
     apiClient.getVideos().then((videos) => {
-      console.log(videos);
       setVideo(videos as VideoInterface[]);
     });
   }, [uploadedVideo]);
@@ -46,6 +46,8 @@ export default function Home() {
       apiClient.createVideo(uploadedVideo);
     }
   }, [uploadedVideo]);
+
+  console.log(videos.map((each) => each));
 
   return (
     <div>
@@ -59,12 +61,15 @@ export default function Home() {
       {videos.map((video) => (
         <Image
           key={video.title}
+          onClick={() => {
+            router.push(`/video/${video._id}`);
+          }}
           className="border border-white p-2 rounded-md"
-          urlEndpoint={video.thumbnailUrl}
           src={video.thumbnailUrl}
           alt={video.title}
           width={420}
           height={380}
+          responsive={true}
         />
       ))}
       <WrapperForUploading
